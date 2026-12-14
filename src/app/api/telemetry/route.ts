@@ -5,7 +5,6 @@ import {
   SILO_HEIGHT_CM,
   TelemetryReading,
   evaluateAlerts,
-  generateSeedHistory,
 } from "@/lib/hardware-data";
 
 const globalStore = globalThis as unknown as {
@@ -14,7 +13,7 @@ const globalStore = globalThis as unknown as {
 
 function getStore(): TelemetryReading[] {
   if (!globalStore.__grainHistory) {
-    globalStore.__grainHistory = generateSeedHistory(28);
+    globalStore.__grainHistory = [];
   }
   return globalStore.__grainHistory;
 }
@@ -32,7 +31,7 @@ export async function GET() {
   if (sb) {
     try {
       const res = await fetch(
-        `${sb.url}/rest/v1/sensor_readings?select=*&order=created_at.desc&limit=40`,
+        `${sb.url}/rest/v1/sensor_readings?select=*&order=created_at.desc&limit=60`,
         {
           headers: {
             apikey: sb.key,
@@ -47,22 +46,20 @@ export async function GET() {
           const mapped: TelemetryReading[] = rows.reverse().map((r) => ({
             id: String(r.id ?? ""),
             timestamp: String(r.created_at ?? new Date().toISOString()),
-            temperatureC: Number(r.temperature_c ?? 26.5),
-            humidityPct: Number(r.humidity_pct ?? 54.0),
-            airQualityPpm: Number(r.air_quality_ppm ?? 215),
-            ultrasonicDistanceCm: Number(r.ultrasonic_distance_cm ?? 44.0),
-            grainLevelPct: Number(r.grain_level_pct ?? 78.0),
-            estimatedGrainKg: Number(r.estimated_grain_kg ?? 936),
-            soilMoisturePct: Number(r.soil_moisture_pct ?? 12.4),
-            soilMoistureRaw: Number(r.soil_moisture_raw ?? 2950),
+            temperatureC: Number(r.temperature_c ?? 0),
+            humidityPct: Number(r.humidity_pct ?? 0),
+            airQualityPpm: Number(r.air_quality_ppm ?? 0),
+            ultrasonicDistanceCm: Number(r.ultrasonic_distance_cm ?? 0),
+            grainLevelPct: Number(r.grain_level_pct ?? 0),
+            estimatedGrainKg: Number(r.estimated_grain_kg ?? 0),
+            soilMoisturePct: Number(r.soil_moisture_pct ?? 0),
+            soilMoistureRaw: Number(r.soil_moisture_raw ?? 0),
             oledActive: Boolean(r.oled_active ?? true),
             buzzerActive: Boolean(r.buzzer_active ?? false),
-            wifiRssi: Number(r.wifi_rssi ?? -55),
-            supplyVoltageV: Number(r.supply_voltage_v ?? 4.98),
+            wifiRssi: Number(r.wifi_rssi ?? 0),
+            supplyVoltageV: Number(r.supply_voltage_v ?? 0),
             uptimeSec: 0,
-            source: (r.source === "Simulator" ? "Simulator" : "ESP32-WiFi") as
-              | "ESP32-WiFi"
-              | "Simulator",
+            source: "ESP32-WiFi",
           }));
           const latest = mapped[mapped.length - 1];
           return NextResponse.json({
@@ -76,13 +73,13 @@ export async function GET() {
         }
       }
     } catch {
-      // Fall back to in-memory store if Supabase table has no rows or is unreachable
+      // Fall back to real in-memory POSTed readings if Supabase is unreachable
     }
   }
 
   const history = getStore();
-  const latest = history[history.length - 1];
-  const activeAlerts = evaluateAlerts(latest, DEFAULT_THRESHOLDS);
+  const latest = history.length > 0 ? history[history.length - 1] : null;
+  const activeAlerts = latest ? evaluateAlerts(latest, DEFAULT_THRESHOLDS) : [];
 
   return NextResponse.json({
     ok: true,
@@ -98,15 +95,25 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    const temperatureC = Number(body.temperatureC ?? body.temperature ?? 27.0);
-    const humidityPct = Number(body.humidityPct ?? body.humidity ?? 55.0);
-    const airQualityPpm = Number(
-      body.airQualityPpm ?? body.air_quality_ppm ?? 220
+    const temperatureC = Number(body.temperatureC ?? body.temperature);
+    const humidityPct = Number(body.humidityPct ?? body.humidity);
+    const airQualityPpm = Number(body.airQualityPpm ?? body.air_quality_ppm);
+    const ultrasonicDistanceCm = Number(
+      body.ultrasonicDistanceCm ?? body.distance_cm
     );
 
-    const ultrasonicDistanceCm = Number(
-      body.ultrasonicDistanceCm ?? body.distance_cm ?? 44.0
-    );
+    if (
+      Number.isNaN(temperatureC) ||
+      Number.isNaN(humidityPct) ||
+      Number.isNaN(airQualityPpm) ||
+      Number.isNaN(ultrasonicDistanceCm)
+    ) {
+      return NextResponse.json(
+        { ok: false, error: "Missing required numeric sensor fields" },
+        { status: 400 }
+      );
+    }
+
     const computedLevel = Math.max(
       0,
       Math.min(
@@ -122,12 +129,10 @@ export async function POST(request: Request) {
     );
 
     const soilMoisturePct = Number(
-      body.soilMoisturePct ?? body.soil_moisture_pct ?? 12.5
+      body.soilMoisturePct ?? body.soil_moisture_pct ?? 0
     );
     const soilMoistureRaw = Number(
-      body.soilMoistureRaw ??
-        body.soil_moisture_raw ??
-        Math.round(3550 - soilMoisturePct * 48)
+      body.soilMoistureRaw ?? body.soil_moisture_raw ?? 0
     );
 
     const reading: TelemetryReading = {
@@ -143,9 +148,9 @@ export async function POST(request: Request) {
       soilMoistureRaw,
       oledActive: body.oledActive ?? true,
       buzzerActive: false,
-      wifiRssi: Number(body.wifiRssi ?? body.wifi_rssi ?? -54),
+      wifiRssi: Number(body.wifiRssi ?? body.wifi_rssi ?? 0),
       supplyVoltageV: Number(
-        body.supplyVoltageV ?? body.supply_voltage_v ?? 4.98
+        body.supplyVoltageV ?? body.supply_voltage_v ?? 5.0
       ),
       uptimeSec: Number(body.uptimeSec ?? body.uptime_sec ?? 0),
       source: "ESP32-WiFi",
@@ -185,9 +190,7 @@ export async function POST(request: Request) {
           supply_voltage_v: reading.supplyVoltageV,
           source: reading.source,
         }),
-      }).catch(() => {
-        // Keep API responsive even if Supabase is unreachable
-      });
+      }).catch(() => {});
     }
 
     return NextResponse.json(

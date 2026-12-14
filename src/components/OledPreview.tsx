@@ -5,7 +5,7 @@ import { Cpu, Volume2, VolumeX, Wifi } from "lucide-react";
 import { TelemetryReading, AlertItem } from "@/lib/hardware-data";
 
 interface OledPreviewProps {
-  reading: TelemetryReading;
+  reading: TelemetryReading | null;
   alerts: AlertItem[];
   buzzerMuted: boolean;
 }
@@ -47,9 +47,7 @@ export default function OledPreview({
         </div>
       </div>
 
-      {/* Physical PCB Bezel */}
       <div className="mx-auto max-w-sm rounded-xl border-2 border-slate-700 bg-[#0d1526] p-3 shadow-inner relative">
-        {/* 4-Pin I2C Header */}
         <div className="flex justify-center gap-5 mb-2.5">
           {["GND", "VCC", "SCL", "SDA"].map((pin) => (
             <div key={pin} className="flex flex-col items-center gap-1">
@@ -59,9 +57,7 @@ export default function OledPreview({
           ))}
         </div>
 
-        {/* 128x64 Dual-Color OLED Glass */}
         <div className="rounded-lg border border-slate-800 bg-[#030712] p-3.5 font-mono shadow-[0_0_25px_rgba(34,211,238,0.12)]">
-          {/* Top 16px Yellow Band */}
           <div className="flex items-center justify-between border-b border-amber-400/20 pb-1.5 mb-2 text-amber-300 text-xs">
             <span className="flex items-center gap-1.5 font-bold tracking-tight">
               <Cpu className="w-3.5 h-3.5" />
@@ -69,13 +65,19 @@ export default function OledPreview({
             </span>
             <span className="flex items-center gap-1.5 text-[11px]">
               <Wifi className="w-3 h-3" />
-              {reading.wifiRssi}dBm
+              {reading ? `${reading.wifiRssi}dBm` : "--"}
             </span>
           </div>
 
-          {/* Bottom 48px Cyan Band */}
           <div className="text-cyan-300 space-y-1.5 min-h-[92px] text-xs leading-relaxed">
-            {page === 0 && (
+            {!reading ? (
+              <div className="py-5 text-center text-cyan-400/80 space-y-1">
+                <div>WAITING FOR ESP32</div>
+                <div className="text-[11px] text-slate-500">
+                  POST /api/telemetry
+                </div>
+              </div>
+            ) : page === 0 ? (
               <>
                 <div className="flex justify-between">
                   <span>TEMP : {reading.temperatureC.toFixed(1)} C</span>
@@ -83,9 +85,7 @@ export default function OledPreview({
                 </div>
                 <div className="flex justify-between">
                   <span>AQ   : {Math.round(reading.airQualityPpm)} ppm</span>
-                  <span>
-                    [{reading.airQualityPpm > 400 ? "POOR" : "GOOD"}]
-                  </span>
+                  <span>[{reading.airQualityPpm > 400 ? "POOR" : "GOOD"}]</span>
                 </div>
                 <div className="flex justify-between">
                   <span>LVL  : {reading.grainLevelPct.toFixed(0)} %</span>
@@ -95,7 +95,9 @@ export default function OledPreview({
                   <span>STATUS: {hasAlert ? "ALERT!" : "NORMAL"}</span>
                   <span
                     className={`flex items-center gap-1 ${
-                      buzzerOn ? "text-rose-400 animate-pulse font-bold" : "text-cyan-400"
+                      buzzerOn
+                        ? "text-rose-400 animate-pulse font-bold"
+                        : "text-cyan-400"
                     }`}
                   >
                     {buzzerOn ? (
@@ -110,9 +112,7 @@ export default function OledPreview({
                   </span>
                 </div>
               </>
-            )}
-
-            {page === 1 && (
+            ) : page === 1 ? (
               <>
                 <div className="flex justify-between">
                   <span>HC-SR04 DIST:</span>
@@ -131,9 +131,7 @@ export default function OledPreview({
                   <span>SRC: {reading.source}</span>
                 </div>
               </>
-            )}
-
-            {page === 2 && (
+            ) : (
               <>
                 <div className="text-[11px] text-cyan-200 font-bold">
                   ACTIVE ALERTS ({alerts.length})
@@ -156,11 +154,10 @@ export default function OledPreview({
           </div>
         </div>
 
-        {/* Bottom Mounting Holes */}
         <div className="flex justify-between mt-2 px-1">
           <div className="w-2.5 h-2.5 rounded-full border border-slate-600 bg-slate-950" />
           <span className="text-[10px] font-mono text-slate-500">
-            SSD1306 · 128×64 · {reading.oledActive ? "ACTIVE" : "SLEEP"}
+            SSD1306 · 128×64 · {reading?.oledActive ? "ACTIVE" : "STANDBY"}
           </span>
           <div className="w-2.5 h-2.5 rounded-full border border-slate-600 bg-slate-950" />
         </div>

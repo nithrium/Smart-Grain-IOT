@@ -3,73 +3,61 @@
 import React, { useState } from "react";
 import { TelemetryReading, AlertThresholds } from "@/lib/hardware-data";
 
-interface TelemetryChartsProps {
-  history: TelemetryReading[];
-  thresholds: AlertThresholds;
-}
-
 type ChartTab = "dht32" | "mq135" | "level";
 
 export default function TelemetryCharts({
   history,
   thresholds,
-}: TelemetryChartsProps) {
+}: {
+  history: TelemetryReading[];
+  thresholds: AlertThresholds;
+}) {
   const [tab, setTab] = useState<ChartTab>("dht32");
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-
   const data = history.slice(-24);
-  const width = 760;
-  const height = 220;
-  const padX = 44;
-  const padY = 22;
-  const plotW = width - padX * 2;
-  const plotH = height - padY * 2;
+  const width = 760,
+    height = 220,
+    padX = 44,
+    padY = 22,
+    plotW = width - padX * 2,
+    plotH = height - padY * 2;
 
   const getPoints = (values: number[], minVal: number, maxVal: number) => {
     const span = Math.max(1, maxVal - minVal);
-    return values.map((v, i) => {
-      const x =
+    return values.map((v, i) => ({
+      x:
         data.length <= 1
           ? padX + plotW / 2
-          : padX + (i / (data.length - 1)) * plotW;
-      const y = padY + plotH - ((v - minVal) / span) * plotH;
-      return { x, y, v };
-    });
+          : padX + (i / (data.length - 1)) * plotW,
+      y: padY + plotH - ((v - minVal) / span) * plotH,
+      v,
+    }));
   };
-
   const toPath = (pts: { x: number; y: number }[]) =>
-    pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+    pts
+      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(" ");
+  const toArea = (pts: { x: number; y: number }[]) =>
+    pts.length === 0
+      ? ""
+      : `${toPath(pts)} L ${pts[pts.length - 1].x.toFixed(1)} ${padY + plotH} L ${pts[0].x.toFixed(1)} ${padY + plotH} Z`;
 
-  const toArea = (pts: { x: number; y: number }[]) => {
-    if (pts.length === 0) return "";
-    const line = toPath(pts);
-    return `${line} L ${pts[pts.length - 1].x.toFixed(1)} ${padY + plotH} L ${pts[0].x.toFixed(1)} ${padY + plotH} Z`;
-  };
-
-  let primaryPts: { x: number; y: number; v: number }[] = [];
-  let secondaryPts: { x: number; y: number; v: number }[] = [];
-  let primaryLabel = "";
-  let secondaryLabel = "";
-  let primaryColor = "#f43f5e";
-  let secondaryColor = "#38bdf8";
-  let minY = 0;
-  let maxY = 100;
-  let thresholdY: number | null = null;
-  let thresholdLabel = "";
+  let primaryPts: { x: number; y: number; v: number }[] = [],
+    secondaryPts: { x: number; y: number; v: number }[] = [];
+  let primaryLabel = "",
+    secondaryLabel = "",
+    primaryColor = "#f43f5e",
+    secondaryColor = "#38bdf8",
+    minY = 0,
+    maxY = 100,
+    thresholdY: number | null = null,
+    thresholdLabel = "";
 
   if (tab === "dht32") {
     minY = 15;
     maxY = 85;
-    primaryPts = getPoints(
-      data.map((d) => d.temperatureC),
-      minY,
-      maxY
-    );
-    secondaryPts = getPoints(
-      data.map((d) => d.humidityPct),
-      minY,
-      maxY
-    );
+    primaryPts = getPoints(data.map((d) => d.temperatureC), minY, maxY);
+    secondaryPts = getPoints(data.map((d) => d.humidityPct), minY, maxY);
     primaryLabel = "Temperature (°C)";
     secondaryLabel = "Humidity (%)";
     primaryColor = "#fb7185";
@@ -80,11 +68,7 @@ export default function TelemetryCharts({
   } else if (tab === "mq135") {
     minY = 100;
     maxY = 550;
-    primaryPts = getPoints(
-      data.map((d) => d.airQualityPpm),
-      minY,
-      maxY
-    );
+    primaryPts = getPoints(data.map((d) => d.airQualityPpm), minY, maxY);
     primaryLabel = "MQ-135 Air Quality (ppm)";
     primaryColor = "#c084fc";
     thresholdY =
@@ -93,16 +77,8 @@ export default function TelemetryCharts({
   } else {
     minY = 0;
     maxY = 100;
-    primaryPts = getPoints(
-      data.map((d) => d.grainLevelPct),
-      minY,
-      maxY
-    );
-    secondaryPts = getPoints(
-      data.map((d) => d.soilMoisturePct),
-      minY,
-      maxY
-    );
+    primaryPts = getPoints(data.map((d) => d.grainLevelPct), minY, maxY);
+    secondaryPts = getPoints(data.map((d) => d.soilMoisturePct), minY, maxY);
     primaryLabel = "Grain Level (%)";
     secondaryLabel = "Soil Moisture (%)";
     primaryColor = "#fbbf24";
@@ -112,7 +88,8 @@ export default function TelemetryCharts({
     thresholdLabel = `Min Level (${thresholds.grainLevelMinPct}%)`;
   }
 
-  const activeIdx = hoverIdx !== null && data[hoverIdx] ? hoverIdx : data.length - 1;
+  const activeIdx =
+    hoverIdx !== null && data[hoverIdx] ? hoverIdx : data.length - 1;
   const activeReading = data[activeIdx];
 
   return (
@@ -126,7 +103,6 @@ export default function TelemetryCharts({
             Multi-Sensor Time-Series Trends
           </h3>
         </div>
-
         <div className="flex flex-wrap gap-1.5">
           {[
             { id: "dht32", label: "DHT32 Temp & Humidity" },
@@ -148,168 +124,173 @@ export default function TelemetryCharts({
         </div>
       </div>
 
-      {/* Legend & Active Point Readout */}
-      {activeReading && (
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-300 bg-slate-950/60 border border-slate-800/80 rounded-xl px-3.5 py-2">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="flex items-center gap-1.5">
-              <span
-                className="w-2.5 h-2.5 rounded-full"
-                style={{ backgroundColor: primaryColor }}
-              />
-              {primaryLabel}:{" "}
-              <strong className="font-mono text-white">
-                {primaryPts[activeIdx]?.v}
-              </strong>
-            </span>
-            {secondaryPts.length > 0 && (
-              <span className="flex items-center gap-1.5">
-                <span
-                  className="w-2.5 h-2.5 rounded-full"
-                  style={{ backgroundColor: secondaryColor }}
-                />
-                {secondaryLabel}:{" "}
-                <strong className="font-mono text-white">
-                  {secondaryPts[activeIdx]?.v}
-                </strong>
-              </span>
-            )}
+      {data.length === 0 ? (
+        <div className="h-56 rounded-xl border border-dashed border-slate-800 bg-slate-950/40 flex flex-col items-center justify-center text-center px-4">
+          <div className="text-sm font-medium text-slate-300">
+            No hardware readings recorded yet
           </div>
-          <span className="font-mono text-slate-400">
-            {new Date(activeReading.timestamp).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </span>
+          <div className="text-xs text-slate-500 mt-1">
+            Connect your ESP32 to Wi-Fi and POST sensor packets to{" "}
+            <code className="text-cyan-400 font-mono">/api/telemetry</code> to
+            populate real-time charts.
+          </div>
         </div>
-      )}
-
-      {/* SVG Chart */}
-      <div className="w-full overflow-x-auto">
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          className="w-full min-w-[540px] h-56 select-none"
-          onMouseLeave={() => setHoverIdx(null)}
-        >
-          <defs>
-            <linearGradient id="primGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={primaryColor} stopOpacity="0.28" />
-              <stop offset="100%" stopColor={primaryColor} stopOpacity="0.0" />
-            </linearGradient>
-          </defs>
-
-          {/* Horizontal Grid Lines */}
-          {[0, 0.25, 0.5, 0.75, 1].map((t) => {
-            const y = padY + t * plotH;
-            const val = Math.round(maxY - t * (maxY - minY));
-            return (
-              <g key={t}>
-                <line
-                  x1={padX}
-                  y1={y}
-                  x2={padX + plotW}
-                  y2={y}
-                  stroke="#1e293b"
-                  strokeWidth="1"
-                />
-                <text
-                  x={padX - 8}
-                  y={y + 4}
-                  textAnchor="end"
-                  fill="#64748b"
-                  fontSize="10"
-                  fontFamily="monospace"
-                >
-                  {val}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* Threshold Line */}
-          {thresholdY !== null && thresholdY >= padY && thresholdY <= padY + plotH && (
-            <g>
-              <line
-                x1={padX}
-                y1={thresholdY}
-                x2={padX + plotW}
-                y2={thresholdY}
-                stroke="#f59e0b"
-                strokeWidth="1.2"
-                strokeDasharray="5 4"
-                opacity="0.7"
-              />
-              <text
-                x={padX + plotW}
-                y={thresholdY - 5}
-                textAnchor="end"
-                fill="#fbbf24"
-                fontSize="10"
-                fontFamily="monospace"
-              >
-                {thresholdLabel}
-              </text>
-            </g>
+      ) : (
+        <>
+          {activeReading && (
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-300 bg-slate-950/60 border border-slate-800/80 rounded-xl px-3.5 py-2">
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="flex items-center gap-1.5">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full"
+                    style={{ backgroundColor: primaryColor }}
+                  />
+                  {primaryLabel}:{" "}
+                  <strong className="font-mono text-white">
+                    {primaryPts[activeIdx]?.v}
+                  </strong>
+                </span>
+                {secondaryPts.length > 0 && (
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full"
+                      style={{ backgroundColor: secondaryColor }}
+                    />
+                    {secondaryLabel}:{" "}
+                    <strong className="font-mono text-white">
+                      {secondaryPts[activeIdx]?.v}
+                    </strong>
+                  </span>
+                )}
+              </div>
+              <span className="font-mono text-slate-400">
+                {new Date(activeReading.timestamp).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            </div>
           )}
-
-          {/* Area + Lines */}
-          {primaryPts.length > 0 && (
-            <>
-              <path d={toArea(primaryPts)} fill="url(#primGrad)" />
-              <path
-                d={toPath(primaryPts)}
-                fill="none"
-                stroke={primaryColor}
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </>
-          )}
-
-          {secondaryPts.length > 0 && (
-            <path
-              d={toPath(secondaryPts)}
-              fill="none"
-              stroke={secondaryColor}
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          )}
-
-          {/* Interactive Hover Targets */}
-          {primaryPts.map((pt, i) => (
-            <g key={i}>
-              <circle
-                cx={pt.x}
-                cy={pt.y}
-                r={hoverIdx === i ? 5 : 2.5}
-                fill={primaryColor}
-                className="transition-all"
-              />
-              {secondaryPts[i] && (
-                <circle
-                  cx={secondaryPts[i].x}
-                  cy={secondaryPts[i].y}
-                  r={hoverIdx === i ? 5 : 2.5}
-                  fill={secondaryColor}
-                  className="transition-all"
+          <div className="w-full overflow-x-auto">
+            <svg
+              viewBox={`0 0 ${width} ${height}`}
+              className="w-full min-w-[540px] h-56 select-none"
+              onMouseLeave={() => setHoverIdx(null)}
+            >
+              <defs>
+                <linearGradient id="primGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={primaryColor} stopOpacity="0.28" />
+                  <stop offset="100%" stopColor={primaryColor} stopOpacity="0.0" />
+                </linearGradient>
+              </defs>
+              {[0, 0.25, 0.5, 0.75, 1].map((t) => {
+                const y = padY + t * plotH;
+                const val = Math.round(maxY - t * (maxY - minY));
+                return (
+                  <g key={t}>
+                    <line
+                      x1={padX}
+                      y1={y}
+                      x2={padX + plotW}
+                      y2={y}
+                      stroke="#1e293b"
+                      strokeWidth="1"
+                    />
+                    <text
+                      x={padX - 8}
+                      y={y + 4}
+                      textAnchor="end"
+                      fill="#64748b"
+                      fontSize="10"
+                      fontFamily="monospace"
+                    >
+                      {val}
+                    </text>
+                  </g>
+                );
+              })}
+              {thresholdY !== null &&
+                thresholdY >= padY &&
+                thresholdY <= padY + plotH && (
+                  <g>
+                    <line
+                      x1={padX}
+                      y1={thresholdY}
+                      x2={padX + plotW}
+                      y2={thresholdY}
+                      stroke="#f59e0b"
+                      strokeWidth="1.2"
+                      strokeDasharray="5 4"
+                      opacity="0.7"
+                    />
+                    <text
+                      x={padX + plotW}
+                      y={thresholdY - 5}
+                      textAnchor="end"
+                      fill="#fbbf24"
+                      fontSize="10"
+                      fontFamily="monospace"
+                    >
+                      {thresholdLabel}
+                    </text>
+                  </g>
+                )}
+              {primaryPts.length > 0 && (
+                <>
+                  <path d={toArea(primaryPts)} fill="url(#primGrad)" />
+                  <path
+                    d={toPath(primaryPts)}
+                    fill="none"
+                    stroke={primaryColor}
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </>
+              )}
+              {secondaryPts.length > 0 && (
+                <path
+                  d={toPath(secondaryPts)}
+                  fill="none"
+                  stroke={secondaryColor}
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
               )}
-              <rect
-                x={pt.x - plotW / Math.max(1, data.length) / 2}
-                y={padY}
-                width={plotW / Math.max(1, data.length)}
-                height={plotH}
-                fill="transparent"
-                onMouseEnter={() => setHoverIdx(i)}
-                className="cursor-crosshair"
-              />
-            </g>
-          ))}
-        </svg>
-      </div>
+              {primaryPts.map((pt, i) => (
+                <g key={i}>
+                  <circle
+                    cx={pt.x}
+                    cy={pt.y}
+                    r={hoverIdx === i ? 5 : 2.5}
+                    fill={primaryColor}
+                    className="transition-all"
+                  />
+                  {secondaryPts[i] && (
+                    <circle
+                      cx={secondaryPts[i].x}
+                      cy={secondaryPts[i].y}
+                      r={hoverIdx === i ? 5 : 2.5}
+                      fill={secondaryColor}
+                      className="transition-all"
+                    />
+                  )}
+                  <rect
+                    x={pt.x - plotW / Math.max(1, data.length) / 2}
+                    y={padY}
+                    width={plotW / Math.max(1, data.length)}
+                    height={plotH}
+                    fill="transparent"
+                    onMouseEnter={() => setHoverIdx(i)}
+                    className="cursor-crosshair"
+                  />
+                </g>
+              ))}
+            </svg>
+          </div>
+        </>
+      )}
     </div>
   );
 }
