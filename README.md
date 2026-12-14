@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smart Grain Storage Monitoring System (GrainGuard IoT)
 
-## Getting Started
+An IoT-based **Smart Grain Storage Monitoring System** built with an **ESP32 microcontroller**, **Next.js + Tailwind CSS** web dashboard (hosted on Vercel), **Flutter (Dart) + Supabase** mobile app, and **Supabase PostgreSQL** schema.
 
-First, run the development server:
+## Live Website
+- **Vercel Production**: [https://smart-grain-iot.vercel.app](https://smart-grain-iot.vercel.app)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Objectives
+- Monitor temperature and humidity inside grain storage (**DHT32 Temperature & Humidity Sensor**)
+- Monitor changes in surrounding air quality (**MQ-135 Air Quality Sensor**)
+- Measure approximate grain storage level (**HC-SR04 Ultrasonic Sensor**)
+- Monitor direct grain moisture (**Soil Moisture Sensor**)
+- Display sensor readings on a **0.96-inch OLED Display**
+- Send real-time readings over Wi-Fi to the web & mobile applications
+- Trigger **Active Buzzer Module** & visual alerts when configured limits are exceeded
+- Maintain historical records of grain storage conditions
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Hardware Components List
+| Sl. No. | Component Name | Quantity | Rate (₹) |
+|---:|---|---:|---:|
+| 1 | DHT32 Temperature & Humidity Sensor | 1 | 150 |
+| 2 | MQ-135 Air Quality Sensor | 1 | 150 |
+| 3 | HC-SR04 Ultrasonic Sensor | 1 | 125 |
+| 4 | 0.96-inch OLED Display | 1 | 250 |
+| 5 | Active Buzzer Module | 1 | 50 |
+| 6 | Breadboard | 1 | 100 |
+| 7 | Jumper Wires | 1 Set | 80 |
+| 8 | 5V USB Power Supply | 1 | 250 |
+| 9 | Resistor and Voltage Divider Components | 1 Set | 180 |
+| 10 | ESP32 Development Board | 1 | 550 |
+| 11 | Soil Moisture Sensor | 1 | Price not specified |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Previous Total**: ₹1,885  
+- **Final Total**: ₹1,885 + Soil Moisture Sensor Cost
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Repository Structure
+- `src/` — Next.js App Router web dashboard & `/api/telemetry` endpoint
+- `supabase/schema.sql` — Supabase PostgreSQL schema (`sensor_readings`, `alert_thresholds`, `alerts_log`, `hardware_components`, RLS & Realtime)
+- `flutter_app/` — Complete Flutter (Dart) + Supabase mobile/web application
+- `public/Smart-Grain-IOT-Flutter-Supabase.zip` — Downloadable Flutter + Supabase archive
