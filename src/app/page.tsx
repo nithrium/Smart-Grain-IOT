@@ -111,13 +111,15 @@ export default function SmartGrainDashboard() {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b12]/85 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img
-              src="/assets/logo.jpg"
-              alt="GrainBuddy Logo"
-              className="w-10 h-10 rounded-xl object-cover shadow-lg shadow-emerald-500/20 border border-emerald-500/30"
-            />
+        <div className="w-full px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg shadow-emerald-500/20 border border-emerald-500/30 bg-black shrink-0">
+              <img
+                src="/assets/logo.jpg"
+                alt="GrainBuddy Logo"
+                className="w-full h-full object-cover scale-115"
+              />
+            </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-bold tracking-tight text-white">
@@ -166,7 +168,7 @@ export default function SmartGrainDashboard() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="flex-1 w-full px-4 sm:px-6 py-6 space-y-6">
         {/* Live Hardware Node Bar */}
         <div className="rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4 text-xs">
