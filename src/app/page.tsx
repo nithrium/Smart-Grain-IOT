@@ -220,15 +220,6 @@ export default function SmartGrainDashboard() {
                 </button>
               ))}
             </div>
-
-            <a
-              href="/Smart-Grain-IOT-Flutter-Supabase.zip"
-              download
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-3.5 py-2 text-xs font-semibold text-amber-300 transition"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Flutter + Supabase (.zip)
-            </a>
           </div>
         </div>
       </header>
