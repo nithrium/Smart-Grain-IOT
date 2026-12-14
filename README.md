@@ -2,9 +2,8 @@
 
 An IoT-based **Smart Grain Storage Monitoring System** built with an **ESP32 microcontroller**, **Next.js + Tailwind CSS** web dashboard (hosted on Vercel), **Flutter (Dart) + Supabase** mobile app, and **Supabase PostgreSQL** schema.
 
-## Live Websites
-- **Custom Domain**: [https://smart-grain-iot.duckdns.org/](https://smart-grain-iot.duckdns.org/)
-- **Vercel Production**: [https://smart-grain-iot.vercel.app](https://smart-grain-iot.vercel.app)
+## Live Website
+- [https://smart-grain-iot.duckdns.org/](https://smart-grain-iot.duckdns.org/)
 
 ## Objectives
 - Monitor temperature and humidity inside grain storage (**DHT32 Temperature & Humidity Sensor**)
