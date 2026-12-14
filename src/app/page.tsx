@@ -203,7 +203,7 @@ export default function SmartGrainDashboard() {
               {[
                 { id: "overview", label: "Live Dashboard" },
                 { id: "history", label: "History & Logs" },
-                { id: "hardware", label: "Hardware BOM (11)" },
+                { id: "hardware", label: "Hardware (11)" },
               ].map((t) => (
                 <button
                   key={t.id}
