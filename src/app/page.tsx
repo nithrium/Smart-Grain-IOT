@@ -112,10 +112,10 @@ export default function SmartGrainDashboard() {
     <div className="min-h-screen flex flex-col">
       <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b12]/85 backdrop-blur-xl">
         <div className="w-full px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg shadow-emerald-500/20 border border-emerald-500/30 bg-black shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-14 h-14 rounded-2xl overflow-hidden shadow-lg shadow-emerald-500/20 border border-emerald-500/30 bg-black shrink-0">
               <img
-                src="/assets/logo.jpg"
+                src="/assets/logo.jpg?v=2"
                 alt="GrainBuddy Logo"
                 className="w-full h-full object-cover scale-115"
               />

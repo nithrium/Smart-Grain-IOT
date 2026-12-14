@@ -17,8 +17,9 @@ export const metadata: Metadata = {
   description:
     "ESP32-based Smart Grain Storage Monitoring System with real-time DHT32 temperature & humidity, MQ-135 air quality, HC-SR04 ultrasonic grain level, soil moisture, 0.96-inch OLED mirror, active buzzer alerts, and historical analytics.",
   icons: {
-    icon: "/assets/logo.jpg",
-    apple: "/assets/logo.jpg",
+    icon: "/assets/logo.jpg?v=2",
+    shortcut: "/assets/logo.jpg?v=2",
+    apple: "/assets/logo.jpg?v=2",
   },
 };
 
