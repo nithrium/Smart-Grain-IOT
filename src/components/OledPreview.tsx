@@ -61,7 +61,7 @@ export default function OledPreview({
           <div className="flex items-center justify-between border-b border-amber-400/20 pb-1.5 mb-2 text-amber-300 text-xs">
             <span className="flex items-center gap-1.5 font-bold tracking-tight">
               <Cpu className="w-3.5 h-3.5" />
-              GRAINGUARD ESP32
+              GRAINBUDDY ESP32
             </span>
             <span className="flex items-center gap-1.5 text-[11px]">
               <Wifi className="w-3 h-3" />

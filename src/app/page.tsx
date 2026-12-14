@@ -115,13 +115,13 @@ export default function SmartGrainDashboard() {
           <div className="flex items-center gap-3">
             <img
               src="/assets/logo.jpg"
-              alt="GrainGuard IoT Logo"
+              alt="GrainBuddy Logo"
               className="w-10 h-10 rounded-xl object-cover shadow-lg shadow-emerald-500/20 border border-emerald-500/30"
             />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-bold tracking-tight text-white">
-                  GrainGuard IoT
+                  GrainBuddy
                 </h1>
                 {latest ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">

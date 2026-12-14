@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GrainGuard IoT — Smart Grain Storage Monitoring System",
+  title: "GrainBuddy — Smart Grain Storage Monitoring System",
   description:
     "ESP32-based Smart Grain Storage Monitoring System with real-time DHT32 temperature & humidity, MQ-135 air quality, HC-SR04 ultrasonic grain level, soil moisture, 0.96-inch OLED mirror, active buzzer alerts, and historical analytics.",
   icons: {
